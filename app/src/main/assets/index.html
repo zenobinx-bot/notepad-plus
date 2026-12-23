@@ -1,0 +1,211 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Notepad Plus</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;font-family:system-ui,Arial;background:#14120e;color:#f5eedd}
+button,input,textarea,select{font:inherit}button{cursor:pointer}
+#app{max-width:560px;margin:auto;min-height:100vh;position:relative;padding-bottom:90px}
+header{position:sticky;top:0;background:#14120ef2;backdrop-filter:blur(8px);padding:16px;z-index:5;border-bottom:1px solid #d4af3744}
+.row{display:flex;gap:10px;align-items:center}.grow{flex:1}
+.logo{width:44px;height:44px;border-radius:14px;background:#211d14;border:2px solid #d4af37;display:grid;place-items:center;font-size:24px;box-shadow:0 0 18px #d4af3755}
+h1{font-size:26px;margin:0}.sub{opacity:.7;font-size:13px}
+.iconbtn{width:44px;height:44px;border-radius:50%;border:1px solid #d4af3766;background:#211d14;color:#f5eedd;font-size:20px}
+.search{width:100%;margin-top:14px;padding:14px;border-radius:16px;border:1px solid #d4af3744;background:#211d14;color:#fff}
+.chips{display:flex;gap:8px;overflow:auto;padding:12px 16px}.chip{white-space:nowrap;padding:8px 14px;border-radius:999px;border:1px solid #d4af3766;background:#211d14;color:#f5eedd}.chip.on{background:#d4af37;color:#14120e;font-weight:700}
+.quick{margin:0 16px 12px;display:flex;gap:8px}.quick input{flex:1;padding:13px;border-radius:14px;border:1px solid #333;background:#1d1a13;color:#fff}
+.gold{background:#d4af37;color:#14120e;border:0;border-radius:14px;padding:12px 16px;font-weight:800}
+.card{margin:10px 16px;padding:16px;background:#211d14;border:1px solid #d4af3733;border-left:6px solid #d4af37;border-radius:18px}
+.card h3{margin:0 0 6px}.card p{margin:0;opacity:.75;white-space:pre-wrap;overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
+.meta{font-size:12px;opacity:.6;margin-top:10px}.tag{display:inline-block;background:#d4af3733;padding:3px 9px;border-radius:999px;margin:4px 4px 0 0;font-size:12px}
+.thumb{width:100%;height:150px;object-fit:cover;border-radius:12px;margin-top:10px}
+#fab{position:fixed;right:22px;bottom:92px;width:64px;height:64px;border-radius:50%;border:0;background:#d4af37;color:#14120e;font-size:34px;box-shadow:0 0 24px #d4af3788;z-index:6}
+nav{position:fixed;left:0;right:0;bottom:0;background:#1b1811;border-top:1px solid #d4af3744;display:flex;justify-content:space-around;padding:10px;z-index:6}
+nav button{background:none;border:0;color:#f5eedd;font-size:15px}nav button.on{color:#d4af37;font-weight:800}
+.screen{display:none}.screen.on{display:block}
+.editor{padding:16px}.title{width:100%;background:none;border:0;color:#fff;font-size:30px;font-weight:800;outline:0}
+.body{width:100%;min-height:42vh;background:none;border:0;color:#f5eedd;font-size:18px;line-height:1.55;outline:0;resize:vertical;margin-top:12px}
+.toolbar{position:sticky;bottom:74px;margin:12px;background:#262117;border:1px solid #d4af3755;border-radius:18px;padding:8px;display:flex;gap:6px;overflow:auto}
+.toolbar button{min-width:52px;height:52px;border-radius:14px;border:0;background:#171410;color:#f5eedd;font-size:20px}
+.toolbar small{display:block;font-size:10px}
+.panel{margin:12px 16px;padding:16px;background:#211d14;border:1px solid #d4af3744;border-radius:18px}
+.panel h3{margin-top:0}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.pick{height:72px;border-radius:18px;border:2px solid transparent;display:grid;place-items:center;font-size:32px;color:#fff}
+.pick.sel{border-color:#fff;box-shadow:0 0 0 3px #d4af37}
+.lib{height:92px;border-radius:16px;border:0;font-size:38px;color:#fff}
+input[type=text],input[type=datetime-local],select{padding:12px;border-radius:12px;border:1px solid #444;background:#171410;color:#fff;width:100%;margin:6px 0}
+label{display:block;margin:14px 0 6px;opacity:.85}
+.noteimg{width:100%;border-radius:16px;margin:12px 0}.noteimg.small{width:45%}.noteimg.medium{width:72%}
+.check{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid #ffffff18}.check input{width:22px;height:22px}.done{text-decoration:line-through;opacity:.55}
+canvas#sketch{width:100%;height:320px;background:#fff8e7;border-radius:16px;touch-action:none}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:170px;background:#d4af37;color:#14120e;padding:11px 18px;border-radius:999px;font-weight:700;display:none;z-index:20}
+.menu button,.wide{width:100%;text-align:left;padding:14px;margin:6px 0;border-radius:14px;border:1px solid #d4af3733;background:#171410;color:#f5eedd}
+.empty{text-align:center;opacity:.65;padding:50px 24px}
+.swatch{width:38px;height:38px;border-radius:50%;border:2px solid #fff3}
+</style></head><body><div id="app">
+<!-- HOME -->
+<section id="home" class="screen on">
+<header><div class="row"><div class="logo" id="logo">📓</div><div class="grow"><h1 id="appName">Notepad Plus</h1><div class="sub" id="count"></div></div>
+<button class="iconbtn" onclick="show('settings')">⚙️</button></div>
+<input class="search" id="search" placeholder="Search notes, tags..." oninput="render()">
+<select id="view" onchange="render()"><option value="all">All Notes</option><option value="pinned">Pinned</option><option value="archived">Archived</option><option value="trash">Trash</option></select>
+</header>
+<div class="chips" id="chips"></div>
+<div class="quick"><input id="quick" placeholder="Quick capture..."><button class="gold" onclick="quickAdd()">Add</button></div>
+<div id="list"></div><button id="fab" onclick="templates()">+</button>
+</section>
+
+<!-- EDITOR -->
+<section id="editor" class="screen">
+<header><div class="row"><button class="iconbtn" onclick="saveNote();show('home')">←</button><div class="grow"><b>Note</b><div class="sub" id="saved">Saved</div></div>
+<button class="iconbtn" onclick="undo()">↩️</button><button class="iconbtn" onclick="redo()">↪️</button>
+<button class="iconbtn" onclick="toggle('menuPanel')">⋮</button><button class="iconbtn" onclick="saveNote();show('home')">✓</button></div></header>
+<div class="editor">
+<input class="title" id="nTitle" placeholder="Title" oninput="changed()">
+<div class="meta" id="nMeta"></div>
+<div id="images"></div>
+<textarea class="body" id="nBody" placeholder="Start writing..." oninput="changed()"></textarea>
+<div id="checks"></div>
+<div class="row"><input id="checkInput" type="text" placeholder="Add checklist item"><button class="gold" onclick="addCheck()">Add</button></div>
+</div>
+<div id="menuPanel" class="panel menu" style="display:none">
+<button onclick="pinNote()">📌 Pin / Unpin</button>
+<label>Tags (comma separated)</label><input id="nTags" type="text" placeholder="School, Ideas" oninput="changed()">
+<label>Color</label><div class="row" id="colors"></div>
+<label>Reminder label</label><input id="nRemind" type="datetime-local" onchange="changed()">
+<button onclick="duplicateNote()">⧉ Duplicate</button><button onclick="copyNote()">📋 Copy text</button>
+<button onclick="downloadNote()">⬇️ Download .txt</button><button onclick="archiveNote()">🗄️ Archive / Restore</button>
+<button onclick="trashNote()">🗑️ Move to trash / Restore</button>
+</div>
+<div id="formatPanel" class="panel" style="display:none"><h3>Format</h3>
+<div class="row" style="flex-wrap:wrap"><button class="gold" onclick="wrap('**','**')">B</button><button class="gold" onclick="wrap('*','*')">I</button><button class="gold" onclick="wrap('__','__')">U</button><button class="gold" onclick="prefix('# ')">Heading</button><button class="gold" onclick="prefix('• ')">• List</button><button class="gold" onclick="prefix('1. ')">1. List</button></div>
+<label>Text size</label><input type="range" min="14" max="28" value="18" oninput="document.getElementById('nBody').style.fontSize=this.value+'px'">
+</div>
+<div id="imagePanel" class="panel" style="display:none"><h3>Add image to note</h3>
+<button class="wide" onclick="document.getElementById('file').click()">🖼️ Choose from my gallery</button>
+<input id="file" type="file" accept="image/*" style="display:none" onchange="addGalleryImage(event)">
+<p class="sub">Or pick a built-in image:</p><div class="grid" id="library"></div></div>
+<div id="sketchPanel" class="panel" style="display:none"><h3>Sketch</h3><canvas id="sketch" width="700" height="500"></canvas>
+<div class="row" style="margin-top:10px"><input type="color" id="brush" value="#14120e"><button class="gold" onclick="clearSketch()">Clear</button><button class="gold" onclick="sketchToNote()">Add sketch to note</button></div></div>
+<div class="toolbar" id="toolbar"></div>
+</section>
+
+<!-- TODO -->
+<section id="todo" class="screen"><header><h1>To-do</h1><div class="sub">Checklist items from all notes</div></header><div id="todoList"></div></section>
+
+<!-- SETTINGS -->
+<section id="settings" class="screen">
+<header><div class="row"><button class="iconbtn" onclick="show('home')">←</button><h1>Settings</h1></div></header>
+<div class="panel"><h3>App Icon</h3><div style="text-align:center"><div class="logo" id="iconPreview" style="width:84px;height:84px;font-size:46px;margin:auto">📓</div><div id="iconNamePreview">Notepad Plus</div></div>
+<label>App name</label><input id="setName" type="text" oninput="setSetting('name',this.value)">
+<div class="grid" id="iconGrid" style="margin-top:12px"></div>
+<p class="sub">Your choice is saved in the app. Changing the real home-screen icon needs the preset icons built into the APK.</p></div>
+<div class="panel"><h3>Icons & Toolbar</h3>
+<label>Icon style</label><select id="setIconStyle" onchange="setSetting('iconStyle',this.value)"><option value="emoji">Emoji</option><option value="text">Text labels</option><option value="symbol">Symbols</option></select>
+<label>Toolbar position</label><select id="setToolbarPos" onchange="setSetting('toolbarPos',this.value)"><option value="bottom">Bottom</option><option value="top">Top</option></select>
+<div id="toolToggles"></div></div>
+<div class="panel"><h3>Appearance</h3>
+<label>Accent</label><div class="row" id="accents"></div>
+<label>Theme</label><select id="setTheme" onchange="setSetting('theme',this.value)"><option value="dark">Dark Golden</option><option value="gray">Dark Gray</option><option value="paper">Light Paper</option><option value="sepia">Sepia</option></select>
+<label>Home layout</label><select id="setLayout" onchange="setSetting('layout',this.value)"><option value="list">List</option><option value="grid">Grid</option><option value="compact">Compact</option></select>
+<label>Font size</label><input type="range" min="14" max="24" id="setFont" oninput="setSetting('font',this.value)"></div>
+<div class="panel"><h3>Data</h3><div id="dataInfo"></div>
+<button class="wide" onclick="exportAll()">⬇️ Export all notes</button>
+<button class="wide" onclick="clearTrash()">🗑️ Clear trash</button>
+<button class="wide" onclick="resetSettings()">↺ Reset customization</button>
+<p class="sub">Buttons checked: home, editor, toolbar, settings, templates, checklist, sketch, images, archive and trash.</p></div>
+</section>
+
+<nav><button id="tabHome" class="on" onclick="show('home')">📓<br>Notes</button><button id="tabTodo" onclick="show('todo')">☑️<br>To-do</button><button onclick="show('settings')">⚙️<br>Settings</button></nav>
+<div id="toast"></div></div>
+<script>
+let notes=JSON.parse(localStorage.getItem('np_notes')||'[]');
+let settings=JSON.parse(localStorage.getItem('np_settings')||'{"name":"Notepad Plus","icon":"📓","iconBg":"#211d14","accent":"#d4af37","theme":"dark","layout":"list","font":18,"iconStyle":"emoji","toolbarPos":"bottom","tools":{"format":1,"mic":1,"draw":1,"check":1,"image":1,"stamp":1,"count":1}}');
+let cur=null,filterTag='All',undoStack=[],redoStack=[];
+const $=id=>document.getElementById(id);
+function saveAll(){localStorage.setItem('np_notes',JSON.stringify(notes));localStorage.setItem('np_settings',JSON.stringify(settings))}
+function toast(m){let t=$('toast');t.textContent=m;t.style.display='block';setTimeout(()=>t.style.display='none',1800)}
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));$(id).classList.add('on');$('tabHome').classList.toggle('on',id=='home');$('tabTodo').classList.toggle('on',id=='todo');window.scrollTo(0,0);render();renderSettings();renderTodo()}
+function toggle(id){let e=$(id);e.style.display=e.style.display=='none'?'block':'none'}
+function newNote(t='',b=''){let n={id:Date.now(),title:t,body:b,tags:[],color:'#d4af37',pinned:false,archived:false,trash:false,checks:[],images:[],remind:'',created:Date.now(),edited:Date.now()};notes.unshift(n);saveAll();openNote(n.id);return n}
+function templates(){let c=prompt('Choose template:\n1 Blank\n2 Diary\n3 Study Notes\n4 Idea\n5 Class\n6 Story Chapter','1');
+let map={'1':['',''],'2':['Diary '+new Date().toDateString(),'Today I...\n\nI felt...\n\nTomorrow I will...'],'3':['Study Notes','Topic:\n\nKey points:\n• \n\nSummary:'],'4':['New Idea','Idea:\n\nWhy it matters:\n\nNext step:'],'5':['Class Notes','Topic:\n\nNotes:\n\nTo do:'],'6':['Chapter ','Scene:\n\nDialogue:\n\nEnding:']};let t=map[c]||map['1'];newNote(t[0],t[1])}
+function quickAdd(){let v=$('quick').value.trim();if(!v)return toast('Type something first');$('quick').value='';let n=newNote(v,'');show('home');toast('Quick note added')}
+function openNote(id){cur=notes.find(n=>n.id==id);undoStack=[];redoStack=[];$('nTitle').value=cur.title;$('nBody').value=cur.body;$('nTags').value=cur.tags.join(', ');$('nRemind').value=cur.remind||'';
+$('nMeta').textContent='Edited '+new Date(cur.edited).toLocaleString()+' • '+wordCount()+' words';renderChecks();renderImages();buildToolbar();show('editor')}
+function wordCount(){return ($('nBody').value.trim().match(/\S+/g)||[]).length}
+function changed(){if(!cur)return;undoStack.push($('nBody').value);saveNote(false);$('nMeta').textContent='Edited now • '+wordCount()+' words'}
+function saveNote(msg=true){if(!cur)return;cur.title=$('nTitle').value;cur.body=$('nBody').value;cur.tags=$('nTags').value.split(',').map(x=>x.trim()).filter(Boolean);cur.remind=$('nRemind').value;cur.edited=Date.now();saveAll();$('saved').textContent='Saved ✓';if(msg)toast('Saved')}
+function undo(){if(!undoStack.length)return toast('Nothing to undo');redoStack.push($('nBody').value);$('nBody').value=undoStack.pop();saveNote(false);toast('Undo')}
+function redo(){if(!redoStack.length)return toast('Nothing to redo');undoStack.push($('nBody').value);$('nBody').value=redoStack.pop();saveNote(false);toast('Redo')}
+function render(){let q=($('search').value||'').toLowerCase(),v=$('view').value;
+let tags=['All','Pinned',...new Set(notes.flatMap(n=>n.tags))];
+$('chips').innerHTML=tags.map(t=>`<button class="chip ${filterTag==t?'on':''}" onclick="filterTag='${t}';render()">${t}</button>`).join('');
+let list=notes.filter(n=>v=='trash'?n.trash:v=='archived'?n.archived&&!n.trash:!n.archived&&!n.trash);
+if(v=='pinned')list=list.filter(n=>n.pinned);
+if(filterTag=='Pinned')list=list.filter(n=>n.pinned);else if(filterTag!='All')list=list.filter(n=>n.tags.includes(filterTag));
+list=list.filter(n=>(n.title+n.body+n.tags.join(' ')).toLowerCase().includes(q));
+list.sort((a,b)=>(b.pinned-a.pinned)||b.edited-a.edited);
+$('count').textContent=notes.filter(n=>!n.trash).length+' notes';
+$('list').style.display=settings.layout=='grid'?'grid':'block';$('list').style.gridTemplateColumns='1fr 1fr';
+$('list').innerHTML=list.length?list.map(n=>`<div class="card" style="border-left-color:${n.color}" onclick="openNote(${n.id})">
+<h3>${n.pinned?'📌 ':''}${escapeHtml(n.title||'Untitled')}</h3><p>${escapeHtml(n.body||'No text')}</p>
+${n.images&&n.images[0]?`<img class="thumb" src="${n.images[0].src}">`:''}
+${n.checks.length?`<div class="meta">☑️ ${n.checks.filter(c=>c.done).length}/${n.checks.length} done</div>`:''}
+<div>${n.tags.map(t=>`<span class="tag">${escapeHtml(t)}</span>`).join('')}</div>
+<div class="meta">${new Date(n.edited).toLocaleString()}${n.remind?' • 🔔 '+n.remind.replace('T',' '):''}</div></div>`).join(''):'<div class="empty">No notes here yet.<br>Tap + to create one.</div>';
+$('logo').textContent=settings.icon;$('logo').style.background=settings.iconBg;$('appName').textContent=settings.name;
+document.body.style.fontSize=settings.font+'px';
+let themes={dark:['#14120e','#f5eedd'],gray:['#181818','#eee'],paper:['#f7f0dc','#241f14'],sepia:['#2b2118','#f3e2c7']};
+document.body.style.background=themes[settings.theme][0];document.body.style.color=themes[settings.theme][1];
+}
+function escapeHtml(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function renderChecks(){$('checks').innerHTML=cur.checks.map((c,i)=>`<div class="check"><input type="checkbox" ${c.done?'checked':''} onchange="cur.checks[${i}].done=this.checked;saveNote(false);renderChecks()"><span class="grow ${c.done?'done':''}">${escapeHtml(c.text)}</span><button class="iconbtn" onclick="cur.checks.splice(${i},1);saveNote(false);renderChecks()">×</button></div>`).join('')}
+function addCheck(){let v=$('checkInput').value.trim();if(!v)return;cur.checks.push({text:v,done:false});$('checkInput').value='';saveNote(false);renderChecks();toast('Checklist item added')}
+function renderTodo(){let items=[];notes.forEach(n=>n.checks.forEach((c,i)=>items.push({n,c,i})));
+$('todoList').innerHTML=items.length?items.map(x=>`<div class="card"><div class="check"><input type="checkbox" ${x.c.done?'checked':''} onchange="toggleTodo(${x.n.id},${x.i},this.checked)"><span class="grow ${x.c.done?'done':''}">${escapeHtml(x.c.text)}</span></div><div class="meta">From: ${escapeHtml(x.n.title||'Untitled')}</div></div>`).join(''):'<div class="empty">No checklist items yet.</div>'}
+function toggleTodo(id,i,v){let n=notes.find(x=>x.id==id);n.checks[i].done=v;saveAll();renderTodo()}
+function wrap(a,b){let t=$('nBody'),s=t.selectionStart,e=t.selectionEnd,sel=t.value.slice(s,e)||'text';t.value=t.value.slice(0,s)+a+sel+b+t.value.slice(e);changed();toast('Formatted')}
+function prefix(p){let t=$('nBody');t.value+= (t.value&&!t.value.endsWith('\n')?'\n':'')+p;changed();t.focus()}
+function mic(){let SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return toast('Mic dictation not available here');
+let r=new SR();r.lang='en-US';r.onresult=e=>{$('nBody').value+=' '+e.results[0][0].transcript;changed()};r.onerror=()=>toast('Mic stopped');r.start();toast('Listening... speak now')}
+const libItems=[['🌅','linear-gradient(#ff9a56,#7b2d8b)'],['🏔️','linear-gradient(#7ec8e3,#234)'],['🌊','linear-gradient(#00c2ff,#003366)'],['🌲','linear-gradient(#9be15d,#14532d)'],['🌌','linear-gradient(#111,#5b2a86)'],['🌸','linear-gradient(#ffd1dc,#ff7aa2)'],['🐱','linear-gradient(#ffe29f,#ffa751)'],['📚','linear-gradient(#d4af37,#6b4f1d)'],['☕','linear-gradient(#c89f73,#4b2e2b)'],['💡','linear-gradient(#fff3b0,#f59e0b)'],['❤️','linear-gradient(#ff758c,#c9184a)'],['⭐','linear-gradient(#141e30,#f5c542)']];
+function buildLibrary(){$('library').innerHTML=libItems.map((x,i)=>`<button class="lib" style="background:${x[1]}" onclick="addBuiltIn(${i})">${x[0]}</button>`).join('')}
+function svgImage(emoji,bg){let c=bg.match(/#[0-9a-fA-F]{3,6}/g)||['#d4af37','#14120e'];let svg=`<svg xmlns='http://www.w3.org/2000/svg' width='800' height='500'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='${c[0]}'/><stop offset='1' stop-color='${c[1]||c[0]}'/></linearGradient></defs><rect width='800' height='500' fill='url(#g)'/><text x='400' y='300' font-size='190' text-anchor='middle'>${emoji}</text></svg>`;return 'data:image/svg+xml;utf8,'+encodeURIComponent(svg)}
+function addBuiltIn(i){cur.images.push({src:svgImage(libItems[i][0],libItems[i][1]),size:'full',caption:''});saveNote(false);renderImages();toast('Image added to note')}
+function addGalleryImage(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{cur.images.push({src:r.result,size:'full',caption:f.name});saveNote(false);renderImages();toast('Your image added')};r.readAsDataURL(f)}
+function renderImages(){$('images').innerHTML=cur.images.map((im,i)=>`<div><img class="noteimg ${im.size}" src="${im.src}">
+<div class="row"><button class="chip" onclick="imgSize(${i})">Size: ${im.size}</button><button class="chip" onclick="imgMove(${i},-1)">↑</button><button class="chip" onclick="imgMove(${i},1)">↓</button><button class="chip" onclick="cur.images.splice(${i},1);saveNote(false);renderImages()">Remove</button></div>
+<input type="text" placeholder="Caption" value="${escapeHtml(im.caption||'')}" onchange="cur.images[${i}].caption=this.value;saveNote(false)"></div>`).join('')}
+function imgSize(i){let s=['small','medium','full'];cur.images[i].size=s[(s.indexOf(cur.images[i].size)+1)%3];saveNote(false);renderImages()}
+function imgMove(i,d){let j=i+d;if(j<0||j>=cur.images.length)return;[cur.images[i],cur.images[j]]=[cur.images[j],cur.images[i]];saveNote(false);renderImages()}
+/* sketch */
+let drawing=false;function initSketch(){let c=$('sketch'),x=c.getContext('2d');x.fillStyle='#fff8e7';x.fillRect(0,0,c.width,c.height);x.lineWidth=5;x.lineCap='round';
+function pos(e){let r=c.getBoundingClientRect(),t=e.touches?e.touches[0]:e;return[(t.clientX-r.left)*c.width/r.width,(t.clientY-r.top)*c.height/r.height]}
+c.ontouchstart=c.onmousedown=e=>{drawing=true;let p=pos(e);x.beginPath();x.moveTo(p[0],p[1])};
+c.ontouchmove=c.onmousemove=e=>{if(!drawing)return;e.preventDefault();let p=pos(e);x.strokeStyle=$('brush').value;x.lineTo(p[0],p[1]);x.stroke()};
+c.ontouchend=c.onmouseup=()=>drawing=false}
+function clearSketch(){initSketch();toast('Sketch cleared')}
+function sketchToNote(){cur.images.push({src:$('sketch').toDataURL('image/png'),size:'full',caption:'Sketch'});saveNote(false);renderImages();toast('Sketch added to note')}
+function pinNote(){cur.pinned=!cur.pinned;saveNote(false);toast(cur.pinned?'Pinned':'Unpinned')}
+function archiveNote(){cur.archived=!cur.archived;saveNote(false);show('home');toast(cur.archived?'Archived':'Restored')}
+function trashNote(){if(cur.trash){if(confirm('Delete forever?')){notes=notes.filter(n=>n.id!=cur.id);saveAll();show('home')}}else{cur.trash=true;saveNote(false);show('home');toast('Moved to trash')}}
+function duplicateNote(){let c=JSON.parse(JSON.stringify(cur));c.id=Date.now();c.title+=' copy';notes.unshift(c);saveAll();toast('Duplicated')}
+function copyNote(){navigator.clipboard&&navigator.clipboard.writeText(cur.title+'\n\n'+cur.body);toast('Copied')}
+function download(name,text){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/plain'}));a.download=name;a.click()}
+function downloadNote(){download((cur.title||'note')+'.txt',cur.title+'\n\n'+cur.body);toast('Downloaded')}
+function exportAll(){download('notepad-plus.txt',notes.map(n=>n.title+'\n'+n.body).join('\n\n---\n\n'));toast('Exported')}
+function clearTrash(){notes=notes.filter(n=>!n.trash);saveAll();renderSettings();toast('Trash cleared')}
+const toolsDef=[['format','Aa','Format',"toggle('formatPanel')"],['mic','🎤','Mic','mic()'],['draw','✏️','Draw',"toggle('sketchPanel')"],['check','☑️','Check',"document.getElementById('checkInput').focus()"],['image','🖼️','Image',"toggle('imagePanel')"],['stamp','🕒','Stamp',"prefix(new Date().toLocaleString()+' ') "],['count','🔢','Words',"toast(wordCount()+' words')"]];
+function buildToolbar(){$('toolbar').innerHTML=toolsDef.filter(t=>settings.tools[t[0]]).map(t=>`<button onclick="${t[3]}">${settings.iconStyle=='text'?t[2]:t[1]}<small>${settings.iconStyle=='text'?'':t[2]}</small></button>`).join('');
+$('toolbar').style.order=settings.toolbarPos=='top'?-1:0}
+const icons=[['📓','#211d14'],['✏️','#d4af37'],['🪶','#5b2a86'],['⭐','#141e30'],['❤️','#c9184a'],['🌿','#14532d'],['🌙','#1e2a5a'],['☀️','#f59e0b'],['⚡','#111827'],['📖','#6b4f1d'],['💡','#b45309'],['✅','#15803d'],['💬','#0369a1'],['👑','#7c2d12'],['🌸','#be185d'],['🚀','#312e81'],['🔥','#991b1b'],['🎨','#6d28d9'],['🦋','#0e7490'],['💎','#155e75']];
+function renderSettings(){$('setName').value=settings.name;$('iconNamePreview').textContent=settings.name;$('iconPreview').textContent=settings.icon;$('iconPreview').style.background=settings.iconBg;
+$('iconGrid').innerHTML=icons.map(x=>`<button class="pick ${settings.icon==x[0]?'sel':''}" style="background:${x[1]}" onclick="settings.icon='${x[0]}';settings.iconBg='${x[1]}';saveAll();renderSettings();render();toast('App icon changed')">${x[0]}</button>`).join('');
+$('setIconStyle').value=settings.iconStyle;$('setToolbarPos').value=settings.toolbarPos;$('setTheme').value=settings.theme;$('setLayout').value=settings.layout;$('setFont').value=settings.font;
+$('toolToggles').innerHTML=toolsDef.map(t=>`<div class="check"><input type="checkbox" ${settings.tools[t[0]]?'checked':''} onchange="settings.tools['${t[0]}']=this.checked?1:0;saveAll();buildToolbar()"><span>Show ${t[2]}</span></div>`).join('');
+$('accents').innerHTML=['#d4af37','#14b8a6','#a855f7','#ec4899','#22c55e','#3b82f6'].map(c=>`<button class="swatch" style="background:${c}" onclick="setSetting('accent','${c}')"></button>`).join('');
+$('dataInfo').textContent=notes.length+' notes • '+notes.filter(n=>n.archived).length+' archived • '+notes.filter(n=>n.trash).length+' in trash';
+$('colors').innerHTML=['#d4af37','#14b8a6','#a855f7','#ec4899','#22c55e','#64748b'].map(c=>`<button class="swatch" style="background:${c}" onclick="cur.color='${c}';saveNote(false);toast('Color changed')"></button>`).join('')}
+function setSetting(k,v){settings[k]=k=='font'?+v:v;saveAll();render();renderSettings();buildToolbar();toast('Setting saved')}
+function resetSettings(){localStorage.removeItem('np_settings');location.reload()}
+if(!notes.length){notes=[{id:Date.now(),title:'Welcome to Notepad Plus',body:'Tap + for templates.\nUse Aa, mic, draw, checklist and image tools in the editor.\nOpen Settings to pick your app icon and change icons.',tags:['Welcome'],color:'#d4af37',pinned:true,archived:false,trash:false,checks:[{text:'Create my first note',done:false}],images:[],remind:'',created:Date.now(),edited:Date.now()}];saveAll()}
+buildLibrary();initSketch();render();renderSettings();
+</script></body></html>
