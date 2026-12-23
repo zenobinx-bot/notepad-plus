@@ -6,8 +6,8 @@
 
     <application
         android:label="Notepad Plus"
-        android:icon="@mipmap/ic_launcher"
-        android:roundIcon="@mipmap/ic_launcher"
+        android:icon="@mipmap/notepad_icon"
+        android:roundIcon="@mipmap/notepad_icon"
         android:theme="@android:style/Theme.Material.NoActionBar"
         android:allowBackup="true"
         android:supportsRtl="true">
